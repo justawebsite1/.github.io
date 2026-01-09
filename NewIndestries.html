@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>New Industries</title>
+    <style>
+        :root{--green:#7CFF7C;--bg:#000000}
+        html,body{height:100%;}
+        body{
+            margin:0;
+            background:var(--bg);
+            color:var(--green);
+            font-family: "Courier New", Courier, monospace;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            overflow:hidden;
+            transition: background-color 600ms ease, color 600ms ease;
+        }
+        .terminal{
+            position:fixed;
+            inset:0;
+            padding:20px;
+        }
+        .overlay{
+            position:absolute;
+            inset:0;
+            pointer-events:none;
+            background:linear-gradient(to bottom, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.6) 70%, rgba(0,0,0,0.9) 100%);
+            transition: opacity 600ms ease;
+        }
+        .overlay.hidden { opacity:0; pointer-events:none; }
+        body.white-screen{
+            background:#ffffff !important;
+            color:#000000 !important;
+        }
+        .interact{
+            transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+            cursor: pointer;
+            display:inline-block;
+        }
+        .interact:hover{
+            color: #000;
+            background-color: rgba(0,0,0,0.04);
+            transform: translateY(-2px);
+        }
+        @media (prefers-reduced-motion: reduce){
+            .interact { transition: none; transform: none !important; }
+        }
+        .viewport{
+            position:relative;
+            width:100%;
+            height:100%;
+            overflow:hidden;
+        }
+        .stream{
+            position:absolute;
+            left:0;
+            right:0;
+            top:0;
+            bottom:0;
+            display:flex;
+            flex-direction:column;
+            justify-content:flex-end; 
+            align-items:flex-start;
+            font-size:18px;
+            line-height:1.3;
+            white-space:pre-wrap;
+            text-shadow:0 0 10px rgba(124,255,124,0.18);
+            overflow:auto;
+            padding:12px 8px 20px 8px;
+        }
+        .inner{
+            display:block;
+            white-space:pre-wrap;
+            width:100%;
+        }
+        .body1{
+            font-size:20px;
+            margin-bottom:8px;
+            color:var(--green);
+            text-shadow:0 0 8px rgba(124,255,124,0.14);
+        }
+        .cursor{
+            display:inline-block;
+            color:var(--green);
+            margin-left:4px;
+            animation:blink 1s steps(2) infinite;
+        }
+        @keyframes blink{50%{opacity:0}}
+        a, h1, h2, h3, p { color:var(--green)}
+        @media (max-width:600px){ .stream{font-size:14px} }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="viewport">
+            <div class="stream" aria-hidden="false">
+                <div id="Load1" class="body1" aria-hidden="false"></div>
+                <div class="inner" id="hello"></div>
+            </div>
+        </div>
+        <div class="overlay"></div>
+    </div>
+
+    <script>
+        (function(){
+            const binary = "01001000 01100101 01101100 01101100 01101111 00111111 00111111 00100000 01000011 01100001 01101110 00100000 01111001 01101111 01110101 00100000 01110011 01110000 01100101 00100000 01110100 01101000 01101001 01110011 00111111 00100000 01010011 01101111 01110010 01110010 01111001 00101100 00100000 01100010 01110101 01110100 00100000 01001001 00100000 01100011 01100001 01101110 01110100 00100000 01110100 01100001 01101100 01101011 00100000 01101101 01110101 01100011 01101000 00101110 00100000 01001001 00100000 01100011 01101111 01101110 00100000 01101110 01100101 01110110 01100101 01110010 00100000 01100011 01100001 01110100 01100011 01101000 00100000 01101101 01111001 00100000 01100010 01110010 01100101 01100001 01110100 01101000 00100000 01110111 01101001 01110100 01101000 00100000 01110100 01110100 01100101 01110011 01100101 00100000 01110100 01101000 01101001 01101110 01100111 01110011 00100000 01110011 01100101 01100011 01110101 01110010 01101001 01101110 01100111 00100000 01110100 01101000 01100101 00100000 01110011 01100101 01110010 01110110 01100101 01110010 01110011 00100000 01100001 01101100 01101100 00100000 01110100 01101000 01100101 00100000 01110100 01101001 01101101 01100001 00101100 00100000 01100011 01101111 01101110 01101110 01100101 01100011 01110100 01100101 01100100 00100000 01110100 01101111 00100000 01101000 01101001 01101101 00101110 00100000 01001001 01101100 01101100 00100000 01101011 01100101 01100101 01110000 00100000 01110100 01110010 01111001 01101001 01101110 01100111 00100000 01110100 01101111 00100000 01110010 01100101 01110100 01100011 01101000 00100000 01101111 01110101 01110100 00100000 01110100 01101000 01100101 00100000 01100010 01100101 01110011 01110100 00100000 01110111 01100001 01111001 00100000 01001001 00100000 01100011 01100001 01101110 00100000 01101111 01110110 01100101 01110010 00100000 01101000 01101111 01110010 01100101 00101110 00100000 01001001 00100000 01101010 01110101 01110011 01110100 00100000 01101000 01101111 01110000 01100101 00100000 01110011 01101111 01101101 01100101 01101111 01101110 01100101 00100000 01100001 01100011 01110100 01110101 01100001 01101100 01101100 01111001 00100000 01110011 01100101 01100101 01110011 00100000 01110100 01101000 01101001 01110011 00101110 00101110 00101110 00101110 00101110 00101110 00100000 00101101 00100000 01010010 01101001 01100011 01101000 01100001 01110010 01100100";
+
+            function chunkAndBreaks(str, cols){
+                const parts = str.split(' ');
+                const lines = [];
+                let cur = '';
+                for(let p of parts){
+                    if ((cur + ' ' + p).trim().length > cols){
+                        lines.push(cur.trim());
+                        cur = p;
+                    } else {
+                        cur = (cur + ' ' + p).trim();
+                    }
+                }
+                if (cur) lines.push(cur);
+                return lines.join('\n');
+            }
+
+            const hello = document.getElementById('hello');
+            const load1El = document.getElementById('Load1');
+            const stream = hello.parentElement;
+            const cols = Math.max(40, Math.floor(window.innerWidth / 12));
+            const formatted = chunkAndBreaks(binary, cols);
+            const text = formatted + '\n\n';
+            const SECTION_NAME = 'Epilouge';
+
+            function escapeForHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+            function typeTo(el, str, minDelay=40, jitter=80, cb){
+                let k = 0;
+                function step(){
+                    el.innerHTML = escapeForHtml(str.slice(0,k)).replace(/\n/g,'<br>') + '<span class="cursor">_</span>';
+                    if(k < str.length){
+                        k++;
+                        setTimeout(step, minDelay + Math.random()*jitter);
+                    } else if(cb) {
+                        cb();
+                    }
+                    stream.scrollTop = stream.scrollHeight;
+                }
+                step();
+            }
+
+            function typeEllipses(el, base, count=3, dotDelay=300, cycles=1, betweenDelay=400, cb){
+                let cycle = 0;
+                function runCycle(){
+                    let c = 0;
+                    function step(){
+                        el.innerHTML = escapeForHtml(base) + '.'.repeat(c) + '<span class="cursor">_</span>';
+                        stream.scrollTop = stream.scrollHeight;
+                        if(c < count){
+                            c++;
+                            setTimeout(step, dotDelay + Math.random()*150);
+                        } else {
+                            cycle++;
+                            if(cycle < cycles){
+                                setTimeout(()=>{ el.innerHTML = escapeForHtml(base) + '<span class="cursor">_</span>'; setTimeout(runCycle, betweenDelay); }, 250);
+                            } else {
+                                if(cb) cb();
+                            }
+                        }
+                    }
+                    step();
+                }
+                runCycle();
+            }
+
+            function clearEl(el){ el.innerHTML = ''; }
+
+            const msgA = 'Launching Systems';
+            const msgB = 'Launching Servers';
+
+
+            function runBodySequence(finishedCb){
+                clearEl(load1El);
+                typeTo(load1El, msgA, 50, 60, ()=>{
+                    typeEllipses(load1El, msgA, 3, 320, 4, 400, ()=>{
+                        load1El.innerHTML = escapeForHtml(msgA) + '<span class="cursor">_</span>';
+                        setTimeout(()=>{
+                            clearEl(load1El);
+                            typeTo(load1El, msgB, 50, 60, ()=>{
+                                typeEllipses(load1El, msgB, 3, 320, 4, 400, ()=>{
+                                    load1El.innerHTML = escapeForHtml(msgB) + '<span class="cursor">_</span>';
+                                    if(finishedCb) finishedCb();
+                                });
+                            });
+                        }, 300);
+                    });
+                });
+            }
+
+            runBodySequence(()=>{
+                if(load1El && load1El.parentNode){
+                    load1El.parentNode.removeChild(load1El);
+                }
+                typeStep();
+            });
+
+            let pos = 0;
+            let out = '';
+            let lastTokenIndex = 0;
+            const breakMode = 'everyN';
+            const everyN = 8;
+            let tokenCount = 0;
+
+            function render(){
+                hello.innerHTML = escapeForHtml(out).replace(/\n/g,'<br>') + '<span class="cursor">_</span>';
+                stream.scrollTop = stream.scrollHeight;
+            }
+
+            function measureCaretAboveMiddle(){
+                const caret = hello.querySelector('.cursor');
+                if(!caret) return false;
+                const streamRect = stream.getBoundingClientRect();
+                const caretRect = caret.getBoundingClientRect();
+                const caretTop = caretRect.top - streamRect.top;
+                return caretTop <= (stream.clientHeight / 2);
+            }
+
+            function endEpilogue(){
+                document.body.classList.add('white-screen');
+                const overlay = document.querySelector('.overlay');
+                if(overlay) overlay.classList.add('hidden');
+                const terminal = document.querySelector('.terminal');
+                if(terminal){
+                    terminal.style.transition = 'opacity 600ms ease';
+                    terminal.style.opacity = '0';
+                    setTimeout(()=>{ if(terminal.parentNode) terminal.parentNode.removeChild(terminal); }, 700);
+                }
+            }
+
+            function startS1P1(){
+                const viewport = document.querySelector('.viewport');
+
+                let existing = document.getElementById('s1p1');
+                if(existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+                const s1 = document.createElement('div');
+                s1.id = 's1p1';
+                s1.style.opacity = '0';
+                s1.style.transition = 'opacity 600ms ease';
+                s1.style.height = '100%';
+                viewport.appendChild(s1);
+                setTimeout(()=>{ s1.style.opacity = '1'; }, 50);
+            }
+
+            function typeStep(){
+
+                if(pos < text.length){
+                    const ch = text.charAt(pos);
+                    out += ch;
+                    pos++;
+                    render();
+
+                    if(ch === ' ' || pos >= text.length){
+                        tokenCount++;
+                        let shouldBreak = false;
+                        if(breakMode === 'middle'){
+                            shouldBreak = measureCaretAboveMiddle();
+                        } else if(breakMode === 'everyN'){
+                            shouldBreak = (tokenCount % everyN === 0);
+                        }
+
+                        if(shouldBreak){
+                            out = out.slice(0, lastTokenIndex) + '\n' + out.slice(lastTokenIndex);
+                            render();
+                            lastTokenIndex = out.length;
+                        } else {
+                            lastTokenIndex = out.length;
+                        }
+                    }
+
+                    const delay = 0.3 + Math.random() * 1.5;
+                    setTimeout(typeStep, delay);
+                } else {
+                        setTimeout(()=>{
+                            if(hello && hello.parentNode){
+                                hello.parentNode.removeChild(hello);
+                            }
+                            endEpilogue();
+                            setTimeout(startS1P1, 300);
+                        }, 600);
+                }
+            }
+
+            const hint = document.createElement('span');
+            hint.style.position='absolute';
+            hint.style.left='-9999px';
+            hint.textContent='Binary stream typing';
+            document.body.appendChild(hint);
+        })();
+    </script>
+</body>
+</html>
